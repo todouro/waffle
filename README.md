@@ -7,10 +7,10 @@ A minimal, dependency-free typing speed test.
 The app uses native browser modules, so serve the repository root with any static file server. For example:
 
 \`\`\`sh
-npx serve .
+python -m http.server 8000
 \`\`\`
 
-Then open the local URL printed by the server. No build step or install is required.
+Then open http://localhost:8000. No build step or install is required.
 
 ## Test and check
 
