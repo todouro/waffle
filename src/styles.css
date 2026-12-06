@@ -1,73 +1,688 @@
 @import "tailwindcss";
+@import "./themes.css";
+
+/*
+ * Waffle design system
+ * --------------------
+ * Layout is expressed with Tailwind utilities, while a handful of
+ * components (passage, segmented control, menus, toggles) own a small
+ * amount of CSS because their internals need to move together.
+ */
 
 :root {
-  color-scheme: dark;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  --page: #323437;
-  --surface: #2c2e31;
-  --ink: #d1d0c5;
-  --muted: #646669;
-  --muted-strong: #929497;
-  --faint: #4e5053;
-  --line: #414346;
-  --accent: #e2b714;
-  --accent-soft: rgba(226, 183, 20, 0.12);
-  --error: #ca6b74;
-  --correct: #d1d0c5;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", "JetBrains Mono",
+    "Roboto Mono", Menlo, Consolas, monospace;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --header-height: 60px;
 }
 
 html {
   min-width: 320px;
   min-height: 100%;
-  background: var(--page);
+  background-color: var(--page);
+  color-scheme: dark;
   scrollbar-color: var(--faint) var(--page);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   min-width: 320px;
-  min-height: 100vh;
+  min-height: 100svh;
   margin: 0;
-  background: var(--page);
-  font-family: ui-monospace, "SFMono-Regular", "Cascadia Code", "Roboto Mono", Consolas, monospace;
+  background-color: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 button,
-textarea {
+textarea,
+input {
   font: inherit;
+  color: inherit;
 }
 
-[data-theme],
-[data-theme] * {
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-  transition-duration: 480ms;
-  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+button {
+  cursor: pointer;
 }
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/*
+ * Theme switches animate every colour at once. The class is added for the
+ * duration of the switch only, so ordinary hover transitions stay snappy.
+ */
+.theme-shift,
+.theme-shift * {
+  transition-property: background-color, color, border-color, fill, stroke, box-shadow !important;
+  transition-duration: 620ms !important;
+  transition-timing-function: var(--ease) !important;
+}
+
+/* ---------------------------------------------------------------- header */
+
+.app-header {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 14px 20px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  user-select: none;
+}
+
+.brand-dot {
+  color: var(--accent);
+  transition: color 400ms var(--ease);
+}
+
+/* --------------------------------------------------------------- buttons */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted-strong);
+  font-size: 12.5px;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transition:
+    background-color 180ms var(--ease),
+    color 180ms var(--ease),
+    border-color 180ms var(--ease),
+    transform 180ms var(--ease);
+}
+
+.button-icon {
+  width: 36px;
+  padding: 0;
+}
+
+.button-primary {
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.button-ghost {
+  border-color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .button-primary:hover {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+    color: var(--accent);
+  }
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button[aria-expanded="true"],
+.button[aria-pressed="true"]:not(.button-primary) {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.button:disabled {
+  background: transparent;
+  color: var(--faint);
+  border-color: transparent;
+}
+
+/* ----------------------------------------------------------------- menus */
+
+.menu {
+  position: absolute;
+  z-index: 40;
+  min-width: 214px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(16px) saturate(1.1);
+  box-shadow:
+    0 22px 48px -24px var(--shadow),
+    0 2px 8px -4px var(--shadow);
+}
+
+.menu[data-state="open"] {
+  animation: menu-in 190ms var(--ease-out) both;
+}
+
+.menu[data-state="closed"] {
+  animation: menu-out 130ms ease-in both;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted-strong);
+  font-size: 12.5px;
+  text-align: left;
+  transition:
+    background-color 140ms var(--ease),
+    color 140ms var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menu-item:hover,
+  .menu-item[data-active="true"] {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+}
+
+.menu-item[aria-checked="true"] {
+  color: var(--accent);
+}
+
+.menu-swatch {
+  display: inline-flex;
+  gap: 3px;
+  flex: none;
+}
+
+.menu-swatch span {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+.menu-hint {
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 11px;
+}
+
+/* ------------------------------------------------------- segmented control */
+
+.segmented {
+  position: relative;
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--page) 60%, var(--surface));
+}
+
+.segmented-pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: 0;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent);
+  transition:
+    transform 280ms var(--ease-out),
+    width 280ms var(--ease-out),
+    opacity 160ms var(--ease);
+  pointer-events: none;
+}
+
+.segmented-option {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 34px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  transition:
+    color 180ms var(--ease),
+    transform 180ms var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .segmented-option:hover {
+    color: var(--ink);
+  }
+}
+
+.segmented-option[aria-checked="true"],
+.segmented-option[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.segmented-option:active {
+  transform: scale(0.96);
+}
+
+/* ---------------------------------------------------------------- toggle */
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px 0 9px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  transition:
+    background-color 180ms var(--ease),
+    color 180ms var(--ease),
+    border-color 180ms var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toggle:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
+}
+
+.toggle[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.toggle-track {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  transition:
+    background-color 200ms var(--ease),
+    border-color 200ms var(--ease);
+}
+
+.toggle[aria-pressed="true"] .toggle-track {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--accent-soft);
+}
+
+.toggle-thumb {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--muted);
+  transition:
+    transform 220ms var(--ease-out),
+    background-color 200ms var(--ease);
+}
+
+.toggle[aria-pressed="true"] .toggle-thumb {
+  transform: translateX(12px);
+  background: var(--accent);
+}
+
+.toggle:active .toggle-thumb {
+  transform: scale(0.9);
+}
+
+.toggle[aria-pressed="true"]:active .toggle-thumb {
+  transform: translateX(12px) scale(0.9);
+}
+
+/* --------------------------------------------------------------- passage */
+
+.passage {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(1.0625rem, 0.94rem + 0.62vw, 1.4375rem);
+  line-height: 1.9;
+  letter-spacing: -0.012em;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  user-select: none;
+  animation: fade-up 460ms var(--ease-out) both;
+}
+
+.char {
+  position: relative;
+  color: var(--text);
+  transition: color 110ms var(--ease);
+}
+
+.char.is-correct {
+  color: var(--correct);
+}
+
+.char.is-wrong {
+  color: var(--error);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--error) 65%, transparent);
+  text-underline-offset: 5px;
+}
+
+.char.is-current {
+  color: var(--ink);
+}
+
+.char.is-current::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 0.22em;
+  bottom: 0.16em;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: caret-pulse 1.25s ease-in-out infinite;
+}
+
+.passage-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  opacity: 0;
+  outline: none;
+}
+
+/* ----------------------------------------------------------------- stats */
+
+.stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.stat-label {
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stat-value {
+  font-size: 17px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--muted-strong);
+  transition: color 200ms var(--ease);
+}
+
+.stat-value.is-accent {
+  color: var(--accent);
+}
+
+.stat-value.is-urgent {
+  color: var(--error);
+  animation: timer-urgent 1s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------- results */
+
+.result-figure {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  color: var(--accent);
+}
+
+.rise {
+  animation: fade-up 480ms var(--ease-out) both;
+}
+
+/* -------------------------------------------------------------- toolbar */
+
+.toolbar-slot {
+  overflow: hidden;
+  transition:
+    max-height 340ms var(--ease),
+    opacity 240ms var(--ease);
+}
+
+.toolbar-slot[data-open="true"] {
+  max-height: 280px;
+  opacity: 1;
+}
+
+.toolbar-slot[data-open="false"] {
+  max-height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ kbd */
+
+.kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 2px 5px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  color: var(--muted-strong);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------- the sky */
+
+.sky-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sky-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: min(68vh, 640px);
+  opacity: 0;
+  animation: sky-fade 1800ms var(--ease) forwards;
+  filter: saturate(1) hue-rotate(-6deg) brightness(0.88) contrast(0.95);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.85) 0%,
+    rgb(0 0 0 / 0.7) 30%,
+    rgb(0 0 0 / 0.34) 62%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.85) 0%,
+    rgb(0 0 0 / 0.7) 30%,
+    rgb(0 0 0 / 0.34) 62%,
+    transparent 100%
+  );
+}
+
+/*
+ * The scrim keeps the interface readable on top of the sky: it fades the
+ * artwork into the page colour and adds a vignette so the centre of the
+ * screen - where the passage lives - stays calm.
+ */
+.sky-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      92% 68% at 50% 42%,
+      color-mix(in srgb, var(--page) 46%, transparent) 0%,
+      color-mix(in srgb, var(--page) 78%, transparent) 58%,
+      color-mix(in srgb, var(--page) 96%, transparent) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--page) 10%, transparent) 0%,
+      color-mix(in srgb, var(--page) 58%, transparent) 46%,
+      color-mix(in srgb, var(--page) 92%, transparent) 78%,
+      var(--page) 100%
+    );
+}
+
+/* -------------------------------------------------------------- keyframes */
 
 @keyframes caret-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
 }
 
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes timer-urgent {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes menu-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
 }
 
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-@keyframes menu-pop {
-  from { opacity: 0; transform: translateY(-5px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-@keyframes timer-alert {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.58; }
+@keyframes sky-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------- reduced motion */
+
+@media (pointer: coarse) {
+  .button {
+    height: 40px;
+  }
+
+  .button-icon {
+    width: 40px;
+  }
+
+  .segmented-option {
+    height: 34px;
+    padding: 0 12px;
+  }
+
+  .toggle {
+    height: 38px;
+  }
+
+  .menu-item {
+    padding: 10px 9px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

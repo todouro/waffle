@@ -3,9 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#323437" />
-    <meta name="description" content="A clean, focused typing speed test." />
-    <title>waffle — typing test</title>
+    <meta name="theme-color" content="#1b1d20" />
+    <meta
+      name="description"
+      content="Waffle is a calm, focused typing speed test with themed passages, live statistics and an ASCII sky."
+    />
+    <title>waffle · typing test</title>
+    <script>
+      // Apply the saved theme before the first paint so nothing flashes.
+      try {
+        var saved = localStorage.getItem("waffle-theme");
+        if (saved) document.documentElement.dataset.theme = saved;
+      } catch (error) {
+        /* Storage can be unavailable; the app falls back to the default theme. */
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

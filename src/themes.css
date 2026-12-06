@@ -1,0 +1,147 @@
+/*
+ * Theme palettes.
+ *
+ * Each theme declares the same set of roles so components never need to
+ * know which theme is active. Swap a palette by editing one block.
+ */
+
+:root,
+[data-theme="classic"] {
+  color-scheme: dark;
+  --page: #1b1d20;
+  --surface: #222529;
+  --surface-2: #2a2e33;
+  --line: #31353b;
+  --ink: #e8e7df;
+  --ink-soft: #c3c2ba;
+  --muted: #8b8f95;
+  --muted-strong: #aeb2b8;
+  --text: #868b92;
+  --correct: #e8e7df;
+  --error: #e0717c;
+  --accent: #e5b93f;
+  --accent-soft: rgba(229, 185, 63, 0.14);
+  --accent-contrast: #17181a;
+  --faint: #3a3e44;
+  --shadow: rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="sky"] {
+  color-scheme: dark;
+  --page: #0c1a2b;
+  --surface: #122236;
+  --surface-2: #182c44;
+  --line: #1e3550;
+  --ink: #e4eef8;
+  --ink-soft: #bcd2e6;
+  --muted: #7f9ab5;
+  --muted-strong: #a3bad0;
+  --text: #7e9ab6;
+  --correct: #e4eef8;
+  --error: #ef8b95;
+  --accent: #79c8f7;
+  --accent-soft: rgba(121, 200, 247, 0.14);
+  --accent-contrast: #08131f;
+  --faint: #1d3a55;
+  --shadow: rgba(2, 10, 22, 0.55);
+}
+
+[data-theme="ocean"] {
+  color-scheme: dark;
+  --page: #07202b;
+  --surface: #0c2a37;
+  --surface-2: #123545;
+  --line: #174455;
+  --ink: #dcf0ee;
+  --ink-soft: #b3d4d2;
+  --muted: #6f9a9c;
+  --muted-strong: #93b8ba;
+  --text: #6f9a9c;
+  --correct: #dcf0ee;
+  --error: #f08d95;
+  --accent: #5fd6cd;
+  --accent-soft: rgba(95, 214, 205, 0.14);
+  --accent-contrast: #04201f;
+  --faint: #1b4550;
+  --shadow: rgba(2, 16, 22, 0.5);
+}
+
+[data-theme="cloud"] {
+  color-scheme: dark;
+  --page: #131a24;
+  --surface: #1a2331;
+  --surface-2: #212c3c;
+  --line: #28344a;
+  --ink: #e2ecf7;
+  --ink-soft: #bccbdd;
+  --muted: #8397b0;
+  --muted-strong: #a3b4c8;
+  --text: #8397b0;
+  --correct: #e2ecf7;
+  --error: #ef8f9b;
+  --accent: #a8d5f4;
+  --accent-soft: rgba(168, 213, 244, 0.14);
+  --accent-contrast: #0c141d;
+  --faint: #24344b;
+  --shadow: rgba(4, 10, 20, 0.5);
+}
+
+[data-theme="forest"] {
+  color-scheme: dark;
+  --page: #111a15;
+  --surface: #18231c;
+  --surface-2: #1f2d24;
+  --line: #26362b;
+  --ink: #dfeade;
+  --ink-soft: #bcd0bf;
+  --muted: #7e9483;
+  --muted-strong: #a2b5a5;
+  --text: #7e9483;
+  --correct: #dfeade;
+  --error: #e08a83;
+  --accent: #a8d189;
+  --accent-soft: rgba(168, 209, 137, 0.14);
+  --accent-contrast: #0e1a11;
+  --faint: #2a3a2f;
+  --shadow: rgba(4, 14, 8, 0.5);
+}
+
+[data-theme="rose"] {
+  color-scheme: dark;
+  --page: #1e1519;
+  --surface: #271c21;
+  --surface-2: #30242a;
+  --line: #3a2b32;
+  --ink: #f0e3e8;
+  --ink-soft: #d6c2cb;
+  --muted: #9c8189;
+  --muted-strong: #bda5ae;
+  --text: #9c8189;
+  --correct: #f0e3e8;
+  --error: #f2837d;
+  --accent: #eba6c1;
+  --accent-soft: rgba(235, 166, 193, 0.14);
+  --accent-contrast: #201318;
+  --faint: #3f2e35;
+  --shadow: rgba(16, 6, 10, 0.5);
+}
+
+[data-theme="paper"] {
+  color-scheme: light;
+  --page: #f3f0e8;
+  --surface: #ece7dc;
+  --surface-2: #e3ded1;
+  --line: #d7d1c2;
+  --ink: #33383a;
+  --ink-soft: #4d5354;
+  --muted: #646a6c;
+  --muted-strong: #545a5c;
+  --text: #646a6c;
+  --correct: #33383a;
+  --error: #b03d3d;
+  --accent: #945416;
+  --accent-soft: rgba(148, 84, 22, 0.12);
+  --accent-contrast: #fffaf1;
+  --faint: #cbc5b5;
+  --shadow: rgba(60, 48, 30, 0.16);
+}

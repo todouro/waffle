@@ -27,15 +27,17 @@ const baseVerbs = [
 const templates = [
   function (random) {
     return "The " + pick(adjectives, random) + " " + pick(nouns, random) + " " + pick(verbs, random) +
-      " beside the " + pick(adjectives, random) + " " + pick(nouns, random);
+      ", and the " + pick(adjectives, random) + " " + pick(nouns, random) +
+      " waits beside the " + pick(nouns, random);
   },
   function (random) {
     return "A " + pick(nouns, random) + " can " + pick(baseVerbs, random) + " when the " +
-      pick(adjectives, random) + " " + pick(nouns, random) + " " + pick(verbs, random);
+      pick(adjectives, random) + " " + pick(nouns, random) + " " + pick(verbs, random) +
+      ", but only with patience";
   },
   function (random) {
     return "Every " + pick(nouns, random) + " gives us a chance to " + pick(baseVerbs, random) +
-      " and " + pick(baseVerbs, random) + " with care";
+      " and to " + pick(baseVerbs, random) + ", carefully";
   },
   function (random) {
     return "Small steps often lead to a " + pick(adjectives, random) + " " +
@@ -43,11 +45,11 @@ const templates = [
   },
   function (random) {
     return "We can " + pick(baseVerbs, random) + " more when a " + pick(adjectives, random) +
-      " idea meets a little patience";
+      " idea meets a little patience, and a clear hour";
   },
   function (random) {
     return "The best way to " + pick(baseVerbs, random) + " is to stay " +
-      pick(adjectives, random) + " and keep moving forward";
+      pick(adjectives, random) + ", keep moving, and trust the rhythm";
   }
 ];
 
