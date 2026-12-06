@@ -1,0 +1,107 @@
+export const TEST_DURATIONS = Object.freeze([15, 30, 60]);
+
+const adjectives = [
+  "bright", "calm", "careful", "curious", "distant", "gentle", "golden",
+  "hidden", "honest", "little", "quiet", "simple", "steady", "useful",
+  "warm", "young", "patient", "clever", "natural", "silent"
+];
+
+const nouns = [
+  "answer", "bridge", "chance", "corner", "garden", "idea", "journey",
+  "letter", "moment", "morning", "path", "picture", "river", "signal",
+  "story", "window", "world", " rhythm", "pattern", "memory"
+];
+
+const verbs = [
+  "arrives", "begins", "changes", "continues", "drifts", "follows",
+  "grows", "moves", "opens", "remains", "returns", "travels", "waits",
+  "works", "shines", "settles"
+];
+
+const baseVerbs = [
+  "begin", "build", "create", "discover", "follow", "learn", "notice",
+  "practice", "remember", "solve", "understand", "write", "explore"
+];
+
+const templates = [
+  function () {
+    return "The " + pick(adjectives) + " " + pick(nouns) + " " + pick(verbs) +
+      " beside the " + pick(adjectives) + " " + pick(nouns);
+  },
+  function () {
+    return "A " + pick(nouns) + " can " + pick(baseVerbs) + " when the " +
+      pick(adjectives) + " " + pick(nouns) + " " + pick(verbs);
+  },
+  function () {
+    return "Every " + pick(nouns) + " gives us a chance to " + pick(baseVerbs) +
+      " and " + pick(baseVerbs) + " with care";
+  },
+  function () {
+    return "Small steps often lead to a " + pick(adjectives) + " " +
+      pick(nouns) + " that " + pick(verbs) + " beyond the familiar path";
+  },
+  function () {
+    return "We can " + pick(baseVerbs) + " more when a " + pick(adjectives) +
+      " idea meets a little patience";
+  },
+  function () {
+    return "The best way to " + pick(baseVerbs) + " is to stay " +
+      pick(adjectives) + " and keep moving forward";
+  }
+];
+
+function pick(values, random) {
+  return values[Math.floor(random() * values.length)];
+}
+
+/**
+ * Creates a fresh passage from short, readable sentence patterns.
+ * Accepting an RNG makes passage generation straightforward to test.
+ */
+export function generatePassage(random = Math.random) {
+  const sentenceCount = 7;
+  const sentences = [];
+
+  for (let index = 0; index < sentenceCount; index += 1) {
+    const sentence = pick(templates, random)();
+    sentences.push(sentence.charAt(0).toUpperCase() + sentence.slice(1) + ".");
+  }
+
+  return sentences.join(" ");
+}
+
+/**
+ * WPM uses correctly typed characters / 5 / elapsed minutes.
+ * Accuracy compares correct characters with all characters entered.
+ */
+export function calculateStats(typed, passage, elapsedMs) {
+  let correctChars = 0;
+
+  for (let index = 0; index < typed.length; index += 1) {
+    if (typed[index] === passage[index]) {
+      correctChars += 1;
+    }
+  }
+
+  const elapsed = Math.max(0, Number(elapsedMs) || 0);
+  const elapsedMinutes = elapsed / 60000;
+
+  return {
+    correctChars,
+    typedChars: typed.length,
+    accuracy: typed.length === 0 ? 100 : (correctChars / typed.length) * 100,
+    wpm: elapsedMinutes > 0 ? (correctChars / 5) / elapsedMinutes : 0
+  };
+}
+
+export function formatClock(milliseconds) {
+  const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+
+  return String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+}
+
+export function formatElapsed(milliseconds) {
+  return (Math.max(0, milliseconds) / 1000).toFixed(1) + "s";
+}
