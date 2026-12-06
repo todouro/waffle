@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7f4" />
+    <meta name="description" content="A minimal, responsive typing speed test." />
+    <title>waffle — typing test</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./src/app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="waffle home">waffle<span>.</span></a>
+        <span class="header-caption">a little typing practice</span>
+        <button class="text-button" id="restart-top" type="button" title="Restart test (Ctrl + Enter)">
+          <span class="restart-symbol" aria-hidden="true">↻</span>
+          <span>restart</span>
+        </button>
+      </header>
+
+      <main class="main-content">
+        <section class="test-controls" aria-label="Test settings">
+          <div class="duration-control">
+            <span class="eyebrow">duration</span>
+            <div class="duration-options" role="group" aria-label="Test duration">
+              <button class="duration-button is-selected" type="button" data-duration="15" aria-pressed="true">15s</button>
+              <button class="duration-button" type="button" data-duration="30" aria-pressed="false">30s</button>
+              <button class="duration-button" type="button" data-duration="60" aria-pressed="false">60s</button>
+            </div>
+          </div>
+          <span class="settings-hint">choose a time · start typing</span>
+        </section>
+
+        <section class="stats-row" aria-label="Live test statistics">
+          <div class="stat">
+            <span class="stat-label">wpm</span>
+            <output class="stat-value stat-primary" id="wpm-value" aria-live="off">0</output>
+          </div>
+          <div class="stat">
+            <span class="stat-label">accuracy</span>
+            <output class="stat-value" id="accuracy-value" aria-live="off">100%</output>
+          </div>
+          <div class="stat stat-timer">
+            <span class="stat-label">time</span>
+            <output class="stat-value" id="timer-value" aria-live="off">00:15</output>
+          </div>
+        </section>
+
+        <section class="typing-section" id="typing-panel" aria-label="Typing test">
+          <div class="passage-window" id="passage-window">
+            <p class="passage-text" id="passage-text" aria-hidden="true"></p>
+            <textarea
+              class="typing-input"
+              id="typing-input"
+              aria-label="Type the passage shown above"
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+              enterkeyhint="done"
+              rows="1"
+            ></textarea>
+          </div>
+          <div class="typing-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="status-text">ready when you are</span>
+          </div>
+        </section>
+
+        <section class="results-section" id="results-panel" aria-labelledby="results-title" hidden>
+          <span class="eyebrow">test complete</span>
+          <h1 id="results-title">Nice work.</h1>
+          <p class="results-subtitle" id="results-subtitle">Your typing session is finished.</p>
+          <div class="results-grid">
+            <div class="result-stat">
+              <span class="stat-label">wpm</span>
+              <output class="result-value" id="result-wpm">0</output>
+            </div>
+            <div class="result-stat">
+              <span class="stat-label">accuracy</span>
+              <output class="result-value" id="result-accuracy">100%</output>
+            </div>
+            <div class="result-stat">
+              <span class="stat-label">time</span>
+              <output class="result-value" id="result-time">15.0s</output>
+            </div>
+          </div>
+          <button class="primary-button" id="try-again" type="button">
+            Try another passage <span aria-hidden="true">↗</span>
+          </button>
+        </section>
+
+        <footer class="page-footer">
+          <span>five characters = one word</span>
+          <span class="footer-shortcut"><kbd>ctrl</kbd> + <kbd>enter</kbd> to restart</span>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>
