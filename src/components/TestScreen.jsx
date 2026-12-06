@@ -120,7 +120,11 @@ export default function TestScreen({ passage, mode, count, onRestart, autoFocus 
         : "click here or press any key to focus";
 
   return (
-    <div className="flex w-full flex-1 flex-col justify-center">
+    <div
+      className={`flex w-full flex-1 flex-col ${
+        phase === "complete" ? "justify-center" : "test-stage"
+      }`}
+    >
       {phase === "complete" ? (
         <Results
           wpm={Math.round(stats.wpm)}

@@ -387,6 +387,21 @@ button:disabled {
 
 /* --------------------------------------------------------------- passage */
 
+/*
+ * The stats row is the anchor point of the test. Keep it at a stable
+ * distance from the toolbar so a fresh passage with a different number of
+ * lines grows downward instead of dragging the whole block up or down.
+ */
+.test-stage {
+  padding-top: 3.5rem;
+}
+
+@media (min-width: 640px) {
+  .test-stage {
+    padding-top: clamp(4.5rem, 19vh, 12rem);
+  }
+}
+
 .passage {
   margin: 0;
   font-family: var(--font-mono);
