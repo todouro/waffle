@@ -1,4 +1,5 @@
 export const TEST_DURATIONS = Object.freeze([15, 30, 60]);
+export const TEST_WORD_COUNTS = Object.freeze([10, 25, 50, 100]);
 
 const adjectives = [
   "bright", "calm", "careful", "curious", "distant", "gentle", "golden",

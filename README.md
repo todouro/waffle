@@ -1,31 +1,21 @@
 # waffle
 
-A minimal, dependency-free typing speed test.
+A focused typing speed test built with React, Vite, and Tailwind CSS.
 
 ## Run locally
 
-The app uses native browser modules, so serve the repository root with any static file server. For example:
+Requires Node.js 20.19+.
 
 \`\`\`sh
-python -m http.server 8000
+npm install
+npm run dev
 \`\`\`
 
-Then open http://localhost:8000. No build step or install is required.
-
-## Test and check
-
-Requires Node.js 20 or newer.
+## Build and check
 
 \`\`\`sh
-npm test
 npm run check
+npm test
 \`\`\`
 
-## How scoring works
-
-- **WPM:** correctly typed characters divided by five, then divided by elapsed minutes.
-- **Accuracy:** correctly typed characters divided by all characters entered.
-- The timer starts with the first character. A test ends when its countdown reaches zero or the passage is completed.
-- Changing the duration or restarting begins a fresh passage and resets the session.
-
-The interface is plain HTML, CSS, and JavaScript. There are no runtime dependencies.
+WPM is based on correctly typed characters divided by five and elapsed minutes. Accuracy compares correct characters with all entered characters. Timed tests end when the countdown reaches zero or the passage is completed; word tests end at the selected word count.

@@ -1,16 +1,19 @@
-import { TEST_DURATIONS, calculateStats } from "./engine.js";
+import { TEST_DURATIONS, TEST_WORD_COUNTS, calculateStats } from "./engine.js";
 
 /**
  * Owns the timing and scoring state for one typing attempt.
  * The clock is injected through method arguments so timing edge cases are testable.
  */
 export class TypingSession {
-  constructor(duration, passage) {
-    this.reset(duration, passage);
+  constructor(duration, passage, mode = "time") {
+    this.reset(duration, passage, mode);
   }
 
-  reset(duration, passage) {
-    this.duration = TEST_DURATIONS.includes(duration) ? duration : 15;
+  reset(duration, passage, mode = "time") {
+    this.mode = mode === "words" ? "words" : "time";
+    const validCounts = this.mode === "words" ? TEST_WORD_COUNTS : TEST_DURATIONS;
+    const defaultCount = this.mode === "words" ? 25 : 15;
+    this.duration = validCounts.includes(duration) ? duration : defaultCount;
     this.passage = String(passage || "");
     this.typed = "";
     this.phase = "ready";
@@ -22,6 +25,7 @@ export class TypingSession {
     if (this.phase === "complete") return false;
 
     if (
+      this.mode === "time" &&
       this.phase === "active" &&
       now - this.startedAt >= this.duration * 1000
     ) {
@@ -47,6 +51,7 @@ export class TypingSession {
 
   tick(now) {
     if (
+      this.mode === "time" &&
       this.phase === "active" &&
       now - this.startedAt >= this.duration * 1000
     ) {
@@ -72,6 +77,7 @@ export class TypingSession {
   }
 
   remainingMs(now) {
+    if (this.mode === "words") return 0;
     if (this.phase === "ready") return this.duration * 1000;
     if (this.phase === "complete") return 0;
 
