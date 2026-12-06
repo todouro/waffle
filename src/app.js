@@ -192,6 +192,8 @@ function handleInput() {
 function focusTypingInput() {
   if (state.phase !== "complete") {
     elements.input.focus({ preventScroll: true });
+    const end = elements.input.value.length;
+    elements.input.setSelectionRange(end, end);
   }
 }
 
