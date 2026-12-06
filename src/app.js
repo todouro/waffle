@@ -1,10 +1,10 @@
 import {
   TEST_DURATIONS,
-  calculateStats,
   formatClock,
   formatElapsed,
   generatePassage
 } from "./engine.js";
+import { TypingSession } from "./session.js";
 
 const elements = {
   typingPanel: document.querySelector("#typing-panel"),
@@ -25,17 +25,10 @@ const elements = {
   durationButtons: Array.from(document.querySelectorAll("[data-duration]"))
 };
 
-const state = {
-  duration: 15,
-  passage: "",
-  typed: "",
-  phase: "ready",
-  startedAt: null,
-  endedAt: null,
-  intervalId: null
-};
-
+const state = new TypingSession(15, generatePassage());
 let characterNodes = [];
+let intervalId = null;
+let resultsShown = false;
 
 function setDurationButtons() {
   for (const button of elements.durationButtons) {
@@ -46,7 +39,6 @@ function setDurationButtons() {
 }
 
 function buildPassage() {
-  state.passage = generatePassage();
   elements.passageText.replaceChildren();
   characterNodes = [];
 
@@ -95,54 +87,28 @@ function updateCharacterStates(previousTyped, nextTyped) {
   }
 }
 
-function updateStats(elapsedMs, remainingMs) {
-  const stats = calculateStats(state.typed, state.passage, elapsedMs);
+function renderStats(now = performance.now()) {
+  const stats = state.stats(now);
   elements.wpm.textContent = String(Math.round(stats.wpm));
   elements.accuracy.textContent = String(Math.round(stats.accuracy)) + "%";
-  elements.timer.textContent = formatClock(remainingMs);
+  elements.timer.textContent = formatClock(state.remainingMs(now));
   return stats;
 }
 
-function startTest() {
-  if (state.phase !== "ready") return;
+function showResults() {
+  if (resultsShown) return;
+  resultsShown = true;
 
-  state.phase = "active";
-  state.startedAt = performance.now();
-  elements.typingPanel.dataset.phase = "active";
-  elements.status.textContent = "keep going";
-  state.intervalId = window.setInterval(updateClock, 100);
-  updateClock();
-}
-
-function updateClock() {
-  if (state.phase !== "active" || state.startedAt === null) return;
-
-  const elapsed = performance.now() - state.startedAt;
-  const remaining = state.duration * 1000 - elapsed;
-
-  if (remaining <= 0) {
-    finishTest();
-    return;
+  if (intervalId !== null) {
+    window.clearInterval(intervalId);
+    intervalId = null;
   }
 
-  updateStats(elapsed, remaining);
-}
+  const now = performance.now();
+  const elapsed = state.elapsedMs(now);
+  const stats = state.stats(now);
 
-function finishTest() {
-  if (state.phase === "complete") return;
-
-  if (state.intervalId !== null) {
-    window.clearInterval(state.intervalId);
-    state.intervalId = null;
-  }
-
-  state.endedAt = performance.now();
-  state.phase = "complete";
   elements.typingPanel.dataset.phase = "complete";
-
-  const elapsed = state.startedAt === null ? 0 : state.endedAt - state.startedAt;
-  const stats = updateStats(elapsed, 0);
-
   elements.resultWpm.textContent = String(Math.round(stats.wpm));
   elements.resultAccuracy.textContent = String(Math.round(stats.accuracy)) + "%";
   elements.resultTime.textContent = formatElapsed(elapsed);
@@ -153,39 +119,45 @@ function finishTest() {
   elements.tryAgain.focus({ preventScroll: true });
 }
 
+function updateClock() {
+  const now = performance.now();
+  state.tick(now);
+  renderStats(now);
+
+  if (state.phase === "complete") {
+    showResults();
+  }
+}
+
 function handleInput() {
   if (state.phase === "complete") {
     elements.input.value = state.typed;
     return;
   }
 
-  if (
-    state.phase === "active" &&
-    state.startedAt !== null &&
-    performance.now() - state.startedAt >= state.duration * 1000
-  ) {
-    elements.input.value = state.typed;
-    finishTest();
+  const previousTyped = state.typed;
+  const wasReady = state.phase === "ready";
+  const accepted = state.setTyped(elements.input.value, performance.now());
+
+  elements.input.value = state.typed;
+
+  if (!accepted) {
+    showResults();
     return;
   }
 
-  const nextTyped = elements.input.value.slice(0, state.passage.length);
-  elements.input.value = nextTyped;
+  updateCharacterStates(previousTyped, state.typed);
 
-  if (nextTyped.length > 0 && state.phase === "ready") {
-    startTest();
+  if (wasReady && state.phase === "active") {
+    elements.typingPanel.dataset.phase = "active";
+    elements.status.textContent = "keep going";
+    intervalId = window.setInterval(updateClock, 100);
   }
 
-  const previousTyped = state.typed;
-  state.typed = nextTyped;
-  updateCharacterStates(previousTyped, nextTyped);
+  renderStats();
 
-  const elapsed = state.startedAt === null ? 0 : performance.now() - state.startedAt;
-  const remaining = Math.max(0, state.duration * 1000 - elapsed);
-  updateStats(elapsed, remaining);
-
-  if (state.typed.length === state.passage.length) {
-    finishTest();
+  if (state.phase === "complete") {
+    showResults();
   }
 }
 
@@ -198,16 +170,16 @@ function focusTypingInput() {
 }
 
 function resetTest(nextDuration = state.duration) {
-  if (state.intervalId !== null) {
-    window.clearInterval(state.intervalId);
-    state.intervalId = null;
+  if (intervalId !== null) {
+    window.clearInterval(intervalId);
+    intervalId = null;
   }
 
-  state.duration = TEST_DURATIONS.includes(nextDuration) ? nextDuration : 15;
-  state.typed = "";
-  state.phase = "ready";
-  state.startedAt = null;
-  state.endedAt = null;
+  state.reset(
+    TEST_DURATIONS.includes(nextDuration) ? nextDuration : 15,
+    generatePassage()
+  );
+  resultsShown = false;
 
   elements.input.value = "";
   elements.typingPanel.hidden = false;
@@ -217,7 +189,7 @@ function resetTest(nextDuration = state.duration) {
 
   setDurationButtons();
   buildPassage();
-  updateStats(0, state.duration * 1000);
+  renderStats();
   focusTypingInput();
 }
 
@@ -263,7 +235,7 @@ document.addEventListener("keydown", (event) => {
 
 setDurationButtons();
 buildPassage();
-updateStats(0, state.duration * 1000);
+renderStats();
 
 if (window.matchMedia("(pointer: fine)").matches) {
   focusTypingInput();
