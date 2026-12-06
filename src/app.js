@@ -36,7 +36,6 @@ const state = {
 };
 
 let characterNodes = [];
-let lastRenderedTyped = "";
 
 function setDurationButtons() {
   for (const button of elements.durationButtons) {
@@ -62,7 +61,6 @@ function buildPassage() {
   }
 
   elements.passageText.append(fragment);
-  lastRenderedTyped = "";
   updateCharacterStates("", "");
 }
 
@@ -95,8 +93,6 @@ function updateCharacterStates(previousTyped, nextTyped) {
       node.className = "char";
     }
   }
-
-  lastRenderedTyped = nextTyped;
 }
 
 function updateStats(elapsedMs, remainingMs) {
@@ -160,6 +156,16 @@ function finishTest() {
 function handleInput() {
   if (state.phase === "complete") {
     elements.input.value = state.typed;
+    return;
+  }
+
+  if (
+    state.phase === "active" &&
+    state.startedAt !== null &&
+    performance.now() - state.startedAt >= state.duration * 1000
+  ) {
+    elements.input.value = state.typed;
+    finishTest();
     return;
   }
 
