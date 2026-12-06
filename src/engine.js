@@ -9,7 +9,7 @@ const adjectives = [
 const nouns = [
   "answer", "bridge", "chance", "corner", "garden", "idea", "journey",
   "letter", "moment", "morning", "path", "picture", "river", "signal",
-  "story", "window", "world", " rhythm", "pattern", "memory"
+  "story", "window", "world", "rhythm", "pattern", "memory"
 ];
 
 const verbs = [
@@ -24,33 +24,33 @@ const baseVerbs = [
 ];
 
 const templates = [
-  function () {
-    return "The " + pick(adjectives) + " " + pick(nouns) + " " + pick(verbs) +
-      " beside the " + pick(adjectives) + " " + pick(nouns);
+  function (random) {
+    return "The " + pick(adjectives, random) + " " + pick(nouns, random) + " " + pick(verbs, random) +
+      " beside the " + pick(adjectives, random) + " " + pick(nouns, random);
   },
-  function () {
-    return "A " + pick(nouns) + " can " + pick(baseVerbs) + " when the " +
-      pick(adjectives) + " " + pick(nouns) + " " + pick(verbs);
+  function (random) {
+    return "A " + pick(nouns, random) + " can " + pick(baseVerbs, random) + " when the " +
+      pick(adjectives, random) + " " + pick(nouns, random) + " " + pick(verbs, random);
   },
-  function () {
-    return "Every " + pick(nouns) + " gives us a chance to " + pick(baseVerbs) +
-      " and " + pick(baseVerbs) + " with care";
+  function (random) {
+    return "Every " + pick(nouns, random) + " gives us a chance to " + pick(baseVerbs, random) +
+      " and " + pick(baseVerbs, random) + " with care";
   },
-  function () {
-    return "Small steps often lead to a " + pick(adjectives) + " " +
-      pick(nouns) + " that " + pick(verbs) + " beyond the familiar path";
+  function (random) {
+    return "Small steps often lead to a " + pick(adjectives, random) + " " +
+      pick(nouns, random) + " that " + pick(verbs, random) + " beyond the familiar path";
   },
-  function () {
-    return "We can " + pick(baseVerbs) + " more when a " + pick(adjectives) +
+  function (random) {
+    return "We can " + pick(baseVerbs, random) + " more when a " + pick(adjectives, random) +
       " idea meets a little patience";
   },
-  function () {
-    return "The best way to " + pick(baseVerbs) + " is to stay " +
-      pick(adjectives) + " and keep moving forward";
+  function (random) {
+    return "The best way to " + pick(baseVerbs, random) + " is to stay " +
+      pick(adjectives, random) + " and keep moving forward";
   }
 ];
 
-function pick(values, random) {
+function pick(values, random = Math.random) {
   return values[Math.floor(random() * values.length)];
 }
 
@@ -63,7 +63,7 @@ export function generatePassage(random = Math.random) {
   const sentences = [];
 
   for (let index = 0; index < sentenceCount; index += 1) {
-    const sentence = pick(templates, random)();
+    const sentence = pick(templates, random)(random);
     sentences.push(sentence.charAt(0).toUpperCase() + sentence.slice(1) + ".");
   }
 
